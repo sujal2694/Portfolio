@@ -53,16 +53,6 @@ export default function Certificates() {
                 <p className="mt-4 max-w-xl text-sm leading-7 text-[var(--cream-muted)]">
                   {certificates[0].description}
                 </p>
-                <dl className="mt-8 grid grid-cols-2 gap-3">
-                  <div className="bg-[var(--cp-black)] p-3">
-                    <dt className="text-[8px] uppercase tracking-[0.16em] text-[var(--cream-subtle)]">Status</dt>
-                    <dd className="mt-1 text-xs font-bold uppercase text-[var(--cp-green)]">Verified</dd>
-                  </div>
-                  <div className="bg-[var(--cp-black)] p-3">
-                    <dt className="text-[8px] uppercase tracking-[0.16em] text-[var(--cream-subtle)]">Format</dt>
-                    <dd className="mt-1 text-xs font-bold uppercase text-[var(--cp-cyan)]">PDF</dd>
-                  </div>
-                </dl>
                 <a
                   href={certificates[0].file}
                   target="_blank"

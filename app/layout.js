@@ -35,6 +35,9 @@ export default function RootLayout({ children }) {
       lang="en"
       className="scroll-smooth"
     >
+      <head>
+        <link href="https://cdn.boxicons.com/3.0.8/fonts/brands/boxicons-brands.min.css" rel="stylesheet"></link>
+      </head>
       <body
         className={`
           pointer-fine:**:cursor-none!
