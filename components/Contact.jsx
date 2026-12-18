@@ -1,142 +1,110 @@
-import { assets } from '@/assets/assets'
-import Image from 'next/image'
-import React, { useState } from 'react'
-import { motion } from 'motion/react'
+"use client";
 
-const Contact = () => {
-    const [result, setResult] = useState('')
+import { useState } from "react";
+import { motion } from "motion/react";
+import { siteData } from "@/data/siteData";
 
-    const onSubmit = async (event) => {
-        event.preventDefault()
-        setResult('Sending....')
-        const formData = new FormData(event.target)
+export default function Contact() {
+  const [result, setResult] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-        formData.append('access_key', '6809ebfd-fdc1-468b-9ce3-d4ee9b813bfa')
-
-        const response = await fetch('https://api.web3forms.com/submit', {
-            method: 'POST',
-            body: formData,
-        })
-
-        const data = await response.json()
-
-        if (data.success) {
-            setResult('Form Submitted Successfully')
-            event.target.reset()
-        } else {
-            console.log('Error', data)
-            setResult(data.message)
-        }
+  async function onSubmit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
+    if (!accessKey) {
+      setResult("The contact form is not configured yet. Please email directly.");
+      return;
     }
+    setSubmitting(true);
+    setResult("Sending...");
+    const formData = new FormData(form);
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: formData,
+      });
+      if (!response.ok) throw new Error("Submission failed");
+      const data = await response.json();
+      setResult(data.success ? "Message sent successfully." : data.message || "Unable to send message.");
+      if (data.success) form.reset();
+    } catch {
+      setResult("Unable to send message. Please email directly.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
-    return (
-        <motion.section
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ duration: 0.8 }}
-            className='scroll-mt-24 px-5 py-20 md:px-10 lg:px-[8%]'
-            id='contact'
-        >
-            <div className='mx-auto max-w-6xl'>
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
-                    className='text-center'
-                >
-                    <p className='text-sm font-semibold uppercase tracking-[0.28em] text-orange-600'>Connect with me</p>
-                    <h2 className='mt-3 text-4xl font-black tracking-[-0.06em] text-slate-900 sm:text-5xl'>Get In Touch</h2>
-                </motion.div>
+  return (
+    <section id="contact" className="scroll-mt-24 border-t border-[var(--border)] bg-[var(--surface)] px-5 py-16 sm:px-8 sm:py-20 xl:px-0">
+      <div className="mx-auto max-w-[var(--container)]">
+        <div className="mb-7 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--crimson-bright)]">06 / Contact</p>
+            <h2 className="font-display mt-2 text-4xl font-black uppercase leading-[0.9] tracking-[-0.055em] sm:text-5xl lg:text-6xl">Let&apos;s connect</h2>
+          </div>
+          <p className="max-w-sm text-xs leading-5 text-[var(--cream-muted)] sm:text-right">
+            Have an opportunity or an idea? Send a note and let&apos;s make it happen.
+          </p>
+        </div>
 
-                <motion.p
-                    initial={{ opacity: 0 }}
-                    whileInView={{ opacity: 1 }}
-                    transition={{ delay: 0.4, duration: 0.5 }}
-                    className='mx-auto mt-6 max-w-2xl text-center text-base leading-7 text-slate-600 md:text-lg'
-                >
-                    I&apos;m open to freelance work, collaborative projects, and full-time opportunities where I can build modern web experiences and solve real product challenges.
-                </motion.p>
-
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    whileInView={{ opacity: 1 }}
-                    transition={{ delay: 0.6, duration: 0.6 }}
-                    className='mt-12 overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-[0_30px_80px_rgba(15,23,42,0.08)]'
-                >
-                    <div className='grid gap-0 lg:grid-cols-[0.85fr_1.15fr]'>
-                        <div className='relative isolate overflow-hidden bg-slate-900 p-8 text-white lg:p-10'>
-                            <div className='pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full border border-white/10' />
-                            <div className='pointer-events-none absolute -right-8 -top-8 h-40 w-40 rounded-full border border-white/10' />
-                            <div className='relative'>
-                                <p className='text-sm font-semibold uppercase tracking-[0.28em] text-orange-300'>Let&apos;s talk</p>
-                                <h3 className='mt-4 text-3xl font-bold tracking-[-0.06em]'>Have a project in mind?</h3>
-                                <p className='mt-5 max-w-md text-base leading-7 text-slate-300'>I&apos;d love to hear about it. Reach out and let&apos;s create something meaningful together.</p>
-
-                                <a
-                                    href='mailto:sujalvalsur11@gmail.com'
-                                    className='mt-10 inline-flex items-center gap-3 text-sm font-medium text-white transition hover:text-orange-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-300'
-                                >
-                                    <span className='flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10'>
-                                        <Image src={assets.mail_icon} alt='Mail icon' className='w-5' />
-                                    </span>
-                                    <span className='break-all'>sujalvalsur11@gmail.com</span>
-                                </a>
-                            </div>
-                        </div>
-
-                        <form onSubmit={onSubmit} className='p-8 lg:p-12'>
-                            <p className='mb-7 text-lg font-semibold text-slate-900'>Send me a message</p>
-                            <div className='grid gap-5 md:grid-cols-2'>
-                                <motion.input
-                                    initial={{ x: -30, opacity: 0 }}
-                                    whileInView={{ x: 0, opacity: 1 }}
-                                    transition={{ delay: 0.8, duration: 0.5 }}
-                                    name='name'
-                                    type='text'
-                                    placeholder='Enter your name'
-                                    required
-                                    className='rounded-xl border border-slate-200 bg-white p-4 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-100'
-                                />
-                                <motion.input
-                                    initial={{ x: 30, opacity: 0 }}
-                                    whileInView={{ x: 0, opacity: 1 }}
-                                    transition={{ delay: 0.9, duration: 0.5 }}
-                                    name='email'
-                                    type='email'
-                                    placeholder='Enter your email'
-                                    required
-                                    className='rounded-xl border border-slate-200 bg-white p-4 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-100'
-                                />
-                            </div>
-
-                            <motion.textarea
-                                initial={{ y: 40, opacity: 0 }}
-                                whileInView={{ y: 0, opacity: 1 }}
-                                transition={{ delay: 1, duration: 0.5 }}
-                                name='message'
-                                rows={6}
-                                placeholder='Enter your message'
-                                required
-                                className='mt-5 w-full rounded-xl border border-slate-200 bg-white p-4 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-100'
-                            />
-
-                            <motion.button
-                                whileHover={{ scale: 1.02 }}
-                                transition={{ duration: 0.2 }}
-                                type='submit'
-                                className='mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 px-8 py-3 text-sm font-semibold text-white shadow-md shadow-orange-600/15 transition hover:-translate-y-0.5 hover:bg-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2'
-                            >
-                                Submit now
-                                <Image src={assets.right_arrow_white} alt='right-arrow' className='w-4' />
-                            </motion.button>
-
-                            {result && <p className='mt-4 text-sm text-slate-600'>{result}</p>}
-                        </form>
-                    </div>
-                </motion.div>
+        <div className="grid overflow-hidden border border-[var(--border)] bg-[var(--black)]/70 shadow-[0_0_32px_rgba(0,255,255,0.04)] lg:grid-cols-[0.85fr_1.15fr]">
+          <aside className="relative isolate overflow-hidden border-b border-[var(--border)] bg-[var(--surface)] p-5 sm:p-7 lg:border-b-0 lg:border-r lg:p-8">
+            <div aria-hidden="true" className="pointer-events-none absolute -left-20 -top-20 -z-10 h-56 w-56 rounded-full bg-[var(--cp-cyan)]/10 blur-3xl" />
+            <div className="inline-flex items-center gap-2 border border-[var(--border)] px-3 py-2 text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--cream)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--cp-green)] shadow-[0_0_10px_var(--cp-green)]" />
+              {siteData.availability}
             </div>
-        </motion.section>
-    )
-}
+            <p className="mt-5 max-w-sm text-sm leading-6 text-[var(--cream-muted)]">
+              Open to internships and entry-level roles. I&apos;m always glad to hear about thoughtful products and teams.
+            </p>
+            <div className="mt-6 divide-y divide-[var(--border)] border-y border-[var(--border)]">
+              {[
+                ["Email", siteData.email, `mailto:${siteData.email}`],
+                ["LinkedIn", "linkedin.com/in/sujal-valsur", siteData.linkedin],
+                ["GitHub", "github.com/sujal2694", siteData.github],
+              ].map(([label, value, href]) => (
+                <a key={label} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="group flex min-h-14 items-center justify-between gap-3 py-3 transition-colors hover:text-[var(--crimson-bright)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cp-cyan)]">
+                  <span className="min-w-0">
+                    <span className="block text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--crimson-bright)]">{label}</span>
+                    <span className="mt-1 block break-all text-[11px] text-[var(--cream)]/80 sm:text-xs">{value}</span>
+                  </span>
+                  <span aria-hidden="true" className="shrink-0 text-sm text-[var(--cream-subtle)] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--crimson-bright)]">↗</span>
+                </a>
+              ))}
+            </div>
+          </aside>
 
-export default Contact
+          <form onSubmit={onSubmit} className="grid gap-x-4 gap-y-4 p-5 sm:grid-cols-2 sm:gap-y-5 sm:p-7 lg:p-8">
+            <div className="mb-1 sm:col-span-2 sm:mb-0">
+              <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[var(--cream)]">Send a message</h3>
+              <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-[var(--cream-subtle)]">I&apos;ll get back to you as soon as I can</p>
+            </div>
+            <input type="hidden" name="access_key" value={process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY || ""} />
+            <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" />
+            <label className="text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--cream-muted)]">
+              Name *
+              <input name="name" required placeholder="Your name" className="mt-2.5 h-11 w-full border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm normal-case tracking-normal text-[var(--cream)] outline-none placeholder:text-[var(--cream-subtle)] focus:border-[var(--cp-cyan)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cp-cyan)]" />
+            </label>
+            <label className="text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--cream-muted)]">
+              Email *
+              <input name="email" type="email" required placeholder="you@example.com" className="mt-2.5 h-11 w-full border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm normal-case tracking-normal text-[var(--cream)] outline-none placeholder:text-[var(--cream-subtle)] focus:border-[var(--cp-cyan)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cp-cyan)]" />
+            </label>
+            <label className="text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--cream-muted)] sm:col-span-2">
+              Subject
+              <input name="subject" placeholder="Internship / Project / Opportunity" className="mt-2.5 h-11 w-full border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm normal-case tracking-normal text-[var(--cream)] outline-none placeholder:text-[var(--cream-subtle)] focus:border-[var(--cp-cyan)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cp-cyan)]" />
+            </label>
+            <label className="text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--cream-muted)] sm:col-span-2">
+              Message *
+              <textarea name="message" required rows={4} placeholder="Tell me about your project or opportunity..." className="mt-2.5 min-h-28 w-full resize-y border border-[var(--border)] bg-[var(--surface)] p-3.5 text-sm normal-case leading-6 tracking-normal text-[var(--cream)] outline-none placeholder:text-[var(--cream-subtle)] focus:border-[var(--cp-cyan)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cp-cyan)]" />
+            </label>
+            <motion.button whileHover={submitting ? undefined : { y: -2 }} type="submit" disabled={submitting} className="button h-11 w-full px-6 text-[10px] font-bold uppercase tracking-[0.14em] disabled:cursor-not-allowed disabled:opacity-60 sm:col-span-2 sm:w-fit">
+              {submitting ? "Sending..." : "Send message →"}
+            </motion.button>
+            {result && <p role="status" aria-live="polite" className="text-xs text-[var(--cream-muted)] sm:col-span-2">{result}</p>}
+          </form>
+        </div>
+      </div>
+    </section>
+  );
+}

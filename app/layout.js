@@ -1,25 +1,32 @@
-import { Outfit, Ovo, Amaranth } from "next/font/google";
+import { Jersey_25, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import CustomCursor from "@/components/CustomCursor";
+import dynamic from "next/dynamic";
+const CustomCursor = dynamic(() => import("@/components/CustomCursor"));
 
-const outfit = Outfit({
+const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
+  weight: ["400", "500", "700", "800"],
 });
-
-const ovo = Ovo({
+const jersey25 = Jersey_25({
   subsets: ["latin"],
-  weight: ["400"],
+  weight: "400",
+  variable: "--font-jersey",
 });
-
-const amaranth = Amaranth({
-  subsets: ["latin"],
-  weight: ["400", "700"]
-})
 
 export const metadata = {
-  title: "Portfolio - Sujal Valsur",
-  description: "My personal portfolio showcasing my projects and skills.",
+  title: "Sujal Valsur | Full-Stack Developer",
+  description: "Full-stack developer portfolio showcasing projects, skills, experience and contact information.",
+  metadataBase: new URL("https://sujalvalsur.vercel.app"),
+  openGraph: {
+    title: "Sujal Valsur | Full-Stack Developer",
+    description: "Full-stack developer portfolio showcasing projects, skills and experience.",
+    type: "website",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, type: "image/png" }],
+  },
+};
+
+export const viewport = {
+  themeColor: "#0B0B0B",
 };
 
 export default function RootLayout({ children }) {
@@ -28,7 +35,19 @@ export default function RootLayout({ children }) {
       lang="en"
       className="scroll-smooth"
     >
-      <body className={`[@media(pointer:fine)]:[&_*]:!cursor-none ${outfit.className} ${ovo.className} ${amaranth.className} antialiased leading-8 overflow-x-hidden`}>
+      <body
+        className={`
+          pointer-fine:**:cursor-none!
+          ${jetbrainsMono.className}
+          ${jersey25.variable}
+          antialiased
+          leading-8
+          overflow-x-hidden
+        `}
+      >
+        <a href="#main-content" className="fixed left-4 top-4 z-[100] -translate-y-24 bg-[var(--cream)] px-4 py-3 text-sm font-bold text-[var(--black)] focus:translate-y-0">
+          Skip to content
+        </a>
         <CustomCursor />
         {children}
       </body>

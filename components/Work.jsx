@@ -1,130 +1,130 @@
-'use client'
+"use client";
 
-import { assets, workData } from '@/assets/assets'
-import Image from 'next/image'
-import React, { useRef } from 'react'
-import { motion } from 'motion/react'
+import { useState } from "react";
+import { motion } from "motion/react";
+import Image from "next/image";
+import { assets } from "@/assets/assets";
+import { projects } from "@/data/siteData";
 
-const Work = () => {
-    const sliderRef = useRef(null)
-    const isSlider = workData.length > 3
+export default function Work() {
+  const [active, setActive] = useState(0);
+  const project = projects[active];
+  const previews = [assets.work_1, assets.work_2, assets.work_3];
+  const preview = previews[active];
+  const previewAspect = `${preview.width} / ${preview.height}`;
+  const showRelativeProject = (direction) => {
+    setActive((current) => (current + direction + projects.length) % projects.length);
+  };
 
-    const scrollProjects = (direction) => {
-        if (!sliderRef.current) return
+  return (
+    <section id="projects" className="scroll-mt-24 bg-[var(--black)] px-5 py-[var(--section-space)] md:px-8 xl:px-0">
+      <div className="mx-auto max-w-[var(--container)]">
+        <div className="grid items-end gap-6 md:grid-cols-[1fr_1fr]">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--crimson-bright)]">Selected work</p>
+            <h2 className="font-display mt-3 text-6xl font-black uppercase leading-[0.82] tracking-[-0.055em] sm:text-7xl lg:text-8xl">Projects</h2>
+          </div>
+          <p className="text-[10px] uppercase tracking-[0.16em] text-[var(--cream-subtle)] sm:text-xs md:text-right">
+            Production-style full-stack architectures &amp; end-to-end web experiences
+          </p>
+        </div>
 
-        const firstCard = sliderRef.current.firstElementChild
-        const secondCard = firstCard?.nextElementSibling
-        const cardWidth = firstCard?.getBoundingClientRect().width ?? sliderRef.current.clientWidth
-        const gap = secondCard ? secondCard.offsetLeft - firstCard.offsetLeft - cardWidth : 0
-
-        sliderRef.current.scrollBy({
-            left: direction * (cardWidth + gap),
-            behavior: 'smooth',
-        })
-    }
-
-    return (
-        <motion.section
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ duration: 0.8 }}
-            className='scroll-mt-24 px-5 py-20 md:px-10 lg:px-[8%]'
-            id='projects'
+        <motion.article
+          key={project.title}
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+          className="card mt-10 grid overflow-hidden rounded-sm border border-[var(--border)] bg-[var(--surface)] sm:mt-12 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]"
         >
-            <div className='mx-auto max-w-6xl'>
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
-                    className='text-center'
-                >
-                    <p className='text-sm font-semibold uppercase tracking-[0.28em] text-orange-600'>My Portfolio</p>
-                    <h2 className='mt-3 text-4xl font-black tracking-[-0.06em] text-slate-900 sm:text-5xl'>Projects</h2>
-                </motion.div>
-
-                <motion.p
-                    initial={{ opacity: 0 }}
-                    whileInView={{ opacity: 1 }}
-                    transition={{ delay: 0.4, duration: 0.5 }}
-                    className='mx-auto mt-6 max-w-2xl text-center text-base leading-7 text-slate-600 md:text-lg'
-                >
-                    I have built end-to-end projects across e-commerce, food delivery, and rental marketplaces, combining responsive UI design with secure backend architecture.
-                </motion.p>
-
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    whileInView={{ opacity: 1 }}
-                    transition={{ delay: 0.6, duration: 0.6 }}
-                    ref={sliderRef}
-                    className={`mt-12 -ml-[1%] w-[102%] gap-5 ${isSlider
-                        ? 'flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
-                        : 'grid md:grid-cols-2 xl:grid-cols-3'
-                    }`}
-                >
-                    {workData.map((project, index) => (
-                        <motion.div
-                            whileHover={{ y: -6 }}
-                            transition={{ duration: 0.3 }}
-                            key={index}
-                            style={{ aspectRatio: `${workData[0].bgImage.width} / ${workData[0].bgImage.height}` }}
-                            className={`group relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-[0_25px_50px_rgba(15,23,42,0.08)] ${
-                                isSlider ? 'w-full flex-none snap-start md:w-[calc((100%-1.25rem)/2)] xl:w-[calc((100%-2.5rem)/3)]' : ''
-                            }`}
-                        >
-                            <div className='absolute inset-0 bg-cover bg-center' style={{ backgroundImage: `url(${project.bgImage.src})` }} />
-                            <div className='absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/10 to-transparent' />
-
-                            <div className='absolute inset-x-4 bottom-4 flex items-center justify-between rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-white backdrop-blur-md transition duration-300 group-hover:bg-white/20'>
-                                <div>
-                                    <h3 className='text-base font-semibold'>{project.title}</h3>
-                                    <p className='text-sm text-slate-200'>{project.description}</p>
-                                </div>
-                                <div className='flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-900 transition-all duration-300 hover:bg-orange-400'>
-                                    <a href={project.link} aria-label={`Contact for ${project.title}`}>
-                                        <Image src={assets.send_icon} alt='Send Icon' className='w-4' />
-                                    </a>
-                                </div>
-                            </div>
-                        </motion.div>
-                    ))}
-                </motion.div>
-
-                {isSlider && (
-                    <div className='mt-6 flex justify-end gap-3'>
-                        <button
-                            type='button'
-                            onClick={() => scrollProjects(-1)}
-                            aria-label='Previous projects'
-                            className='flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-800 transition hover:bg-slate-100'
-                        >
-                            <span aria-hidden='true' className='text-xl'>&larr;</span>
-                        </button>
-                        <button
-                            type='button'
-                            onClick={() => scrollProjects(1)}
-                            aria-label='Next projects'
-                            className='flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-800 transition hover:bg-slate-100'
-                        >
-                            <span aria-hidden='true' className='text-xl'>&rarr;</span>
-                        </button>
-                    </div>
-                )}
-
-                {workData.length > 4 && (
-                    <motion.a
-                        initial={{ opacity: 0 }}
-                        whileInView={{ opacity: 1 }}
-                        transition={{ delay: 0.8, duration: 0.5 }}
-                        href='#contact'
-                        className='mx-auto my-16 flex w-max items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-8 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md'
-                    >
-                        Show more
-                        <Image src={assets.right_arrow_bold} alt='right-arrow' className='w-4' />
-                    </motion.a>
-                )}
+          <div className="flex min-w-0 flex-col p-5 sm:p-7 xl:p-6 2xl:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
+              <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                <span className="font-display text-3xl font-black text-[var(--crimson-bright)]">{project.number}</span>
+                <span className="max-w-[15rem] border-l border-[var(--border)] pl-3 text-[9px] uppercase leading-4 tracking-[0.16em] text-[var(--crimson-bright)] sm:pl-4">{project.category}</span>
+              </div>
+              <a href={project.live} target="_blank" rel="noreferrer" className="hidden text-[9px] uppercase tracking-[0.14em] text-[var(--cream-muted)] transition hover:text-[var(--cream)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--crimson-bright)] sm:block">
+                Explore architecture ↗
+              </a>
             </div>
-        </motion.section>
-    )
-}
 
-export default Work
+            <h3 className="font-display mt-5 text-4xl font-black uppercase leading-none sm:text-5xl">{project.title}</h3>
+            <p className="mt-4 max-w-xl text-sm leading-6 text-[var(--cream)]/85 sm:text-base">{project.description}</p>
+            <ul className="mt-5 space-y-3 text-xs leading-5 text-[var(--cream-muted)] sm:text-sm">
+              {project.bullets.map((bullet) => (
+                <li key={bullet} className="flex gap-3">
+                  <span aria-hidden="true" className="shrink-0 font-bold leading-5 text-[var(--crimson-bright)]">&gt;</span>
+                  {bullet}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-7 border-t border-[var(--border)] pt-5">
+              <div className="mb-5 flex flex-wrap gap-2">
+                {project.stack.map((tech) => (
+                  <span key={tech} className="border border-[var(--border)] bg-[var(--black)]/40 px-2.5 py-1.5 text-[9px] uppercase tracking-[0.12em] text-[var(--cream-muted)]">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <a href={project.github} target="_blank" rel="noreferrer" className="flex h-10 min-w-24 items-center justify-center border border-[var(--border-strong)] px-4 text-[9px] font-bold uppercase tracking-[0.12em] transition hover:border-[var(--cream)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--crimson-bright)]">
+                  GitHub
+                </a>
+                <a href={project.live} target="_blank" rel="noreferrer" className="button flex h-10 items-center justify-center px-5 text-[9px] font-bold uppercase tracking-[0.12em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--crimson-bright)]">
+                  Live demo ↗
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <a href={project.live} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} live demo`} className="project-preview relative min-w-0 overflow-hidden border-t border-[var(--border)] bg-[var(--black)] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[var(--crimson-bright)] xl:border-l xl:border-t-0" style={{ "--project-aspect": previewAspect }}>
+            <Image
+              src={preview}
+              alt={`${project.title} project preview`}
+              fill
+              sizes="(min-width: 1280px) 55vw, 100vw"
+              className="object-contain"
+            />
+          </a>
+        </motion.article>
+
+        <div className="mt-5 flex flex-col items-start justify-between gap-4 sm:mt-6 sm:flex-row sm:items-center">
+          <span className="text-[10px] uppercase tracking-[0.14em] text-[var(--cream-subtle)]">Projects {active + 1} / {projects.length}</span>
+          <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:gap-4">
+            <div className="flex gap-2">
+              {projects.map((item, index) => (
+                <button
+                  key={item.title}
+                  type="button"
+                  onClick={() => setActive(index)}
+                  aria-label={`Show ${item.title}`}
+                  aria-pressed={active === index}
+                  className="flex h-10 w-12 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--crimson-bright)]"
+                >
+                  <span className={`block h-1 transition-all ${active === index ? "w-10 bg-[var(--crimson-bright)]" : "w-6 bg-[var(--cream-subtle)]/40"}`} />
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => showRelativeProject(-1)}
+                aria-label="Previous project"
+                className="flex h-11 w-11 items-center justify-center border border-[var(--border)] text-[var(--cream-muted)] transition hover:border-[var(--crimson)] hover:text-[var(--crimson-bright)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--crimson-bright)]"
+              >
+                <span aria-hidden="true">←</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => showRelativeProject(1)}
+                aria-label="Next project"
+                className="flex h-11 w-11 items-center justify-center border border-[var(--border)] text-[var(--cream-muted)] transition hover:border-[var(--crimson)] hover:text-[var(--crimson-bright)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--crimson-bright)]"
+              >
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

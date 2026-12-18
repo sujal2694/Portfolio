@@ -1,139 +1,148 @@
-import { assets } from '@/assets/assets'
-import Image from 'next/image'
-import React, { useEffect, useState } from 'react'
-import { motion } from 'motion/react'
+"use client";
 
-const navItems = [
-    { label: 'Home', href: '#home' },
-    { label: 'About', href: '#about' },
-    { label: 'Projects', href: '#projects' }
-]
+import { useEffect, useState } from "react";
+import { motion } from "motion/react";
+import { navItems, siteData } from "@/data/siteData";
 
-const Navbar = () => {
-    const [isScroll, setIsScroll] = useState(false)
-    const [activeSection, setActiveSection] = useState('home')
-    const [isMenuOpen, setIsMenuOpen] = useState(false)
+export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("projects");
 
-    useEffect(() => {
-        const handleScroll = () => {
-            setIsScroll(window.scrollY > 25)
-        }
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-        window.addEventListener('scroll', handleScroll)
-        return () => window.removeEventListener('scroll', handleScroll)
-    }, [])
+  useEffect(() => {
+    const sections = document.querySelectorAll("section[id]");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setActive(visible.target.id);
+      },
+      { rootMargin: "-20% 0px -55%", threshold: [0.15, 0.35, 0.6] }
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
 
-    useEffect(() => {
-        const sections = document.querySelectorAll('section[id], header[id]')
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    if (open) window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
 
-        const observer = new IntersectionObserver(
-            (entries) => {
-                const visibleEntry = entries
-                    .filter((entry) => entry.isIntersecting)
-                    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+  return (
+    <>
+      <nav className="fixed inset-x-0 top-0 z-50 h-[88px] border-b border-transparent px-5 transition-all duration-300 md:px-8 xl:px-[4%]">
+        <div
+          className={`absolute inset-0 transition-all duration-300 ${
+            scrolled ? "border-b border-[var(--border)] bg-[var(--black)]/95 backdrop-blur-xl" : "bg-gradient-to-b from-[var(--black)]/80 to-transparent"
+          }`}
+        />
+        <div className="relative mx-auto flex h-full max-w-[var(--container)] items-center justify-between">
+          <a href="#home" className="leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--crimson)]">
+            <span className="block text-[9px] font-semibold uppercase tracking-[0.16em] text-[var(--crimson-bright)] md:text-[10px]">
+              {siteData.role} / {siteData.location}
+            </span>
+            <span className="glitch mt-1 block text-sm font-bold uppercase tracking-[0.12em] text-[var(--cream)] md:text-base">
+              {siteData.name}
+            </span>
+          </a>
 
-                if (visibleEntry) {
-                    setActiveSection(visibleEntry.target.id)
-                }
-            },
-            { threshold: [0.3, 0.6, 0.85], rootMargin: '-10% 0px -40% 0px' }
-        )
+          <div className="hidden items-center gap-7 lg:flex">
+            {navItems.map((item) => {
+              const id = item.href.slice(1);
+              const isActive = active === id;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive ? "location" : undefined}
+                  className={`relative px-1 py-3 text-xs font-semibold uppercase tracking-[0.14em] transition ${
+                    isActive ? "text-[var(--cream)]" : "text-[var(--cream-muted)] hover:text-[var(--cream)]"
+                  }`}
+                >
+                  {item.label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-active"
+                      className="absolute inset-x-0 -bottom-1 h-px bg-[var(--crimson-bright)]"
+                    />
+                  )}
+                </a>
+              );
+            })}
+          </div>
 
-        sections.forEach((section) => observer.observe(section))
-        return () => observer.disconnect()
-    }, [])
+          <a
+            href="#contact"
+            className="button--ghost hidden h-10 items-center px-5 text-[10px] font-semibold uppercase tracking-[0.12em] md:flex"
+          >
+            {siteData.availability} <span className="ml-2 text-[var(--crimson-bright)]">↗</span>
+          </a>
 
-    return (
-        <>
-            <nav className={`fixed left-0 top-0 z-50 w-full px-5 py-4 transition-all duration-300 lg:px-8 xl:px-[8%] ${isScroll ? 'bg-white/75 shadow-[0_15px_40px_rgba(15,23,42,0.06)] backdrop-blur-xl' : 'bg-transparent'}`}>
-                <div className='mx-auto flex max-w-6xl items-center justify-between'>
-                    <a href='#home' className='flex items-end justify-center gap-1 font-amaranth text-3xl tracking-wider text-slate-900 md:text-4xl'>
-                        Sujal
-                        <span className='mb-2 h-2.5 w-2.5 rounded-full bg-orange-500' />
-                    </a>
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="flex h-10 w-10 items-center justify-center border border-[var(--border)] lg:hidden"
+            aria-label="Open menu"
+          >
+            <span className="flex w-4 flex-col gap-1.5">
+              <span className="h-px w-full bg-[var(--cream)]" />
+              <span className="h-px w-3/4 self-end bg-[var(--cream)]" />
+            </span>
+          </button>
+        </div>
+      </nav>
 
-                    <ul className={`hidden items-center gap-1 rounded-full border border-white/80 p-1.5 text-sm font-medium text-slate-700 shadow-[0_8px_30px_rgba(15,23,42,0.08)] md:flex ${isScroll ? 'bg-white/85 backdrop-blur-xl' : 'bg-white/65 backdrop-blur-lg'}`}>
-                        {navItems.map((item) => {
-                            const isActive = activeSection === item.href.replace('#', '')
-
-                            return (
-                                <li key={item.href}>
-                                    <a
-                                        href={item.href}
-                                        aria-current={isActive ? 'location' : undefined}
-                                        className={`relative isolate inline-flex items-center justify-center rounded-full px-4 py-2.5 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 ${
-                                            isActive
-                                                ? 'font-semibold text-white'
-                                                : 'text-slate-600 hover:bg-slate-100/90 hover:text-slate-950'
-                                        }`}
-                                    >
-                                        {isActive && (
-                                            <motion.span
-                                                layoutId='active-nav-pill'
-                                                className='absolute inset-0 -z-10 rounded-full bg-slate-900 shadow-md shadow-slate-900/15'
-                                                transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                                            />
-                                        )}
-                                        {item.label}
-                                    </a>
-                                </li>
-                            )
-                        })}
-                    </ul>
-
-                    <div className='flex items-center gap-4'>
-                        <a href='#contact' className='hidden items-center gap-3 rounded-full border border-slate-300 bg-white px-6 py-2.5 text-sm font-medium text-slate-900 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md lg:flex'>
-                            Contact
-                            <Image src={assets.arrow_icon} alt='Arrow' className='w-3' />
-                        </a>
-
-                        <button
-                            className='ml-3 block rounded-full border border-slate-200 bg-white/80 p-2.5 shadow-sm transition hover:scale-105 md:hidden'
-                            onClick={() => setIsMenuOpen(true)}
-                            type='button'
-                            aria-label='Open menu'
-                        >
-                            <Image src={assets.menu_black} alt='Menu' className='w-5' />
-                        </button>
-                    </div>
-                </div>
-            </nav>
-
-            <div
-                onClick={() => setIsMenuOpen(false)}
-                className={`fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-sm transition-all duration-300 md:hidden ${isMenuOpen ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
-            />
-
-            <ul
-                className={`fixed right-0 top-0 z-50 flex h-screen w-72 flex-col gap-4 bg-white/95 px-6 py-20 shadow-2xl transition-all duration-300 md:hidden ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
+      <div
+        className={`fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm transition lg:hidden ${
+          open ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+        onClick={() => setOpen(false)}
+      />
+      <aside
+        className={`fixed right-0 top-0 z-[70] flex h-dvh w-[min(82vw,22rem)] flex-col border-l border-[var(--border)] bg-[var(--black)] p-6 transition-transform duration-300 lg:hidden ${
+          open ? "translate-x-0" : "translate-x-full"
+        }`}
+        aria-hidden={!open}
+      >
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="ml-auto flex h-10 w-10 items-center justify-center border border-[var(--border)]"
+          aria-label="Close menu"
+          tabIndex={open ? 0 : -1}
+        >
+          ×
+        </button>
+        <div className="mt-14 flex flex-col">
+          {navItems.map((item, index) => (
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={() => setOpen(false)}
+              tabIndex={open ? 0 : -1}
+              className="flex items-center justify-between border-b border-[var(--border)] py-5 text-sm font-semibold uppercase tracking-[0.12em]"
             >
-                <button type='button' className='absolute right-6 top-6' onClick={() => setIsMenuOpen(false)} aria-label='Close menu'>
-                    <Image src={assets.close_black} alt='Close menu' className='w-5 cursor-pointer' />
-                </button>
-
-                {navItems.map((item) => {
-                    const isActive = activeSection === item.href.replace('#', '')
-
-                    return (
-                        <li key={item.href}>
-                            <a
-                                onClick={() => setIsMenuOpen(false)}
-                                className={`flex items-center justify-between rounded-2xl px-4 py-3 font-medium transition ${
-                                    isActive
-                                        ? 'bg-slate-900 text-white'
-                                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                                }`}
-                                href={item.href}
-                            >
-                                {item.label}
-                                <span className={`h-2.5 w-2.5 rounded-full ${isActive ? 'bg-orange-400' : 'bg-slate-300'}`} />
-                            </a>
-                        </li>
-                    )
-                })}
-            </ul>
-        </>
-    )
+              {item.label}
+              <span className="text-xs text-[var(--crimson-bright)]">{String(index + 1).padStart(2, "0")}</span>
+            </a>
+          ))}
+        </div>
+      </aside>
+    </>
+  );
 }
-
-export default Navbar
