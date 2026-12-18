@@ -19,15 +19,15 @@ const About = () => {
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.2 }}
-                    className='grid gap-6 md:grid-cols-[0.8fr_1.2fr] md:items-end'
+                    className='grid gap-6 md:grid-cols-[1fr] md:items-end justify-start'
                 >
                     <div>
                         <p className='text-sm font-semibold uppercase tracking-[0.28em] text-orange-600'>A little about me</p>
                         <h2 className='mt-3 text-4xl font-black tracking-[-0.06em] text-slate-900 sm:text-5xl'>About me</h2>
+                        <p className='max-w-full text-base leading-8 text-slate-600 md:text-lg'>
+                            I'm a Computer Science and Engineering student who enjoys building web applications from the interface to the database. I work mainly with React, Next.js, Node.js, Express and MongoDB. As a Full Stack Developer Intern at Unified Mentor, I built an e-commerce website for buying and renting furniture, handling both the frontend and backend. My projects include AVENOR, an online fashion store; RentEase, a furniture and appliance rental platform; and Tomato, a food delivery platform. Through them, I've worked on secure authentication, REST APIs, admin dashboards and Stripe payments. I'm looking for opportunities where I can contribute to real products, learn from experienced developers and keep improving. If you're hiring interns or working on something interesting, I'd be happy to connect.
+                        </p>
                     </div>
-                    <p className='max-w-2xl text-base leading-8 text-slate-600 md:justify-self-end md:text-lg'>
-                       I'm a Computer Science and Engineering student who enjoys building web applications from the interface to the database. I work mainly with React, Next.js, Node.js, Express and MongoDB. As a Full Stack Developer Intern at Unified Mentor, I built an e-commerce website for buying and renting furniture, handling both the frontend and backend. My projects include AVENOR, an online fashion store; RentEase, a furniture and appliance rental platform; and Tomato, a food delivery platform. Through them, I've worked on secure authentication, REST APIs, admin dashboards and Stripe payments. I'm looking for opportunities where I can contribute to real products, learn from experienced developers and keep improving. If you're hiring interns or working on something interesting, I'd be happy to connect.
-                    </p>
                 </motion.div>
 
                 <motion.div
@@ -51,14 +51,15 @@ const About = () => {
                                 <p className='mt-1 text-sm text-slate-500'>The tools I use to bring ideas to life</p>
                             </div>
                         </div>
-                        <ul className='mt-7 flex flex-wrap gap-2.5'>
+                        <ul className='mt-7 flex flex-wrap gap-4'>
                             {skillPills.map((skill) => (
-                                <li
+                                <motion.li
+                                    whileHover={{ y: -5 }}
                                     key={skill}
-                                    className='rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-orange-300 hover:text-orange-700'
+                                    className='rounded-full border border-slate-300 bg-white hover:bg-orange-50/30 px-4 py-2 text-sm font-medium transition hover:border-orange-600 text-slate-700 hover:text-orange-700 hover:shadow-md shadow-orange-700/50'
                                 >
                                     {skill}
-                                </li>
+                                </motion.li>
                             ))}
                         </ul>
                     </motion.div>
@@ -76,7 +77,7 @@ const About = () => {
                                 <motion.li
                                     whileHover={{ y: -4 }}
                                     key={index}
-                                    className='flex aspect-square items-center justify-center rounded-2xl border border-slate-200 bg-white transition hover:border-orange-300 hover:shadow-md'
+                                    className='flex aspect-square items-center justify-center rounded-2xl border border-slate-200 hover:bg-orange-50/30 bg-white transition hover:border-orange-600 text-slate-700 hover:text-orange-700 hover:shadow-md shadow-orange-700/50'
                                 >
                                     <Image src={tool} alt='Developer tool' className='w-8' />
                                 </motion.li>
