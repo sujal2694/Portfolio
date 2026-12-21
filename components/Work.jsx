@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import Image from "next/image";
 import { assets } from "@/assets/assets";
 import { projects } from "@/data/siteData";
+import ScrollReveal from "@/components/ScrollReveal";
 
 export default function Work() {
   const [active, setActive] = useState(0);
@@ -18,7 +19,7 @@ export default function Work() {
 
   return (
     <section id="projects" className="scroll-mt-24 bg-[var(--black)] px-5 py-[var(--section-space)] md:px-8 xl:px-0">
-      <div className="mx-auto max-w-[var(--container)]">
+      <ScrollReveal className="mx-auto max-w-[var(--container)]">
         <div className="grid items-end gap-6 md:grid-cols-[1fr_1fr]">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--crimson-bright)]">Selected work</p>
@@ -124,7 +125,7 @@ export default function Work() {
             </div>
           </div>
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

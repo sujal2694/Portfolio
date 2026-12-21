@@ -1,11 +1,11 @@
 import About from "@/components/About";
+import AboutMe from "@/components/AboutMe";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Navbar from "@/components/Navbar";
 import Services from "@/components/Services";
 import Work from "@/components/Work";
-import Certificates from "@/components/Certificates";
 import React from "react";
 
 export default function Home() {
@@ -14,10 +14,10 @@ export default function Home() {
       <Navbar />
       <main id="main-content">
         <Header />
+        <AboutMe />
         <Work />
         <About />
         <Services />
-        <Certificates />
         <Contact />
       </main>
       <Footer />

@@ -9,6 +9,7 @@ export const siteData = {
   leetcode: "",
   resume: "/My Resume.pdf",
   bio: "Full-Stack Developer building reliable, production-style web applications with modern APIs, databases and responsive interfaces.",
+  about: "I'm a Computer Science and Engineering student who enjoys building web applications from the interface to the database. I work mainly with React, Next.js, Node.js, Express and MongoDB. As a Full Stack Developer Intern at Unified Mentor, I built an e-commerce website for buying and renting furniture, handling both the frontend and backend. My projects include AVENOR, an online fashion store; RentEase, a furniture and appliance rental platform; and Tomato, a food delivery platform. Through them, I've worked on secure authentication, REST APIs, admin dashboards and Stripe payments. I'm looking for opportunities where I can contribute to real products, learn from experienced developers and keep improving. If you're hiring interns or working on something interesting, I'd be happy to connect.",
   philosophy: "Building reliable products, end to end.",
   strengths: [
     ["Clean backend architecture", "Secure APIs, databases and authentication"],
@@ -18,6 +19,7 @@ export const siteData = {
 };
 
 export const navItems = [
+  { label: "About", href: "#about" },
   { label: "Work", href: "#projects" },
   { label: "Skills", href: "#skills" },
   { label: "Process", href: "#process" },

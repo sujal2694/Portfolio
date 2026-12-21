@@ -1,7 +1,8 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import Image from "next/image";
+import { useRef } from "react";
 import { siteData } from "@/data/siteData";
 import { assets } from "@/assets/assets";
 
@@ -26,11 +27,19 @@ function LinkedinSquareIcon() {
 }
 
 export default function Header() {
+  const headerRef = useRef(null);
   const prefersReducedMotion = useReducedMotion();
   const nameParts = siteData.name.split(/\s+/).filter(Boolean);
+  const { scrollYProgress } = useScroll({
+    target: headerRef,
+    offset: ["start start", "end start"],
+  });
+  const portraitRotateY = useTransform(scrollYProgress, [0, 0.5, 1], [0, 18, 38]);
+  const portraitRotateX = useTransform(scrollYProgress, [0, 0.5, 1], [0, -6, 2]);
+  const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 0.86]);
 
   return (
-    <header id="home" className="relative isolate min-h-[100dvh] overflow-hidden bg-[var(--black)] pt-[88px] text-[var(--cream)]">
+    <header ref={headerRef} id="home" className="relative isolate min-h-[100dvh] overflow-hidden bg-[var(--black)] pt-[88px] text-[var(--cream)]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_54%_46%,rgba(0,255,255,0.08),transparent_38%)]" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[32%] hidden overflow-hidden whitespace-nowrap opacity-30 md:block">
         <div
@@ -92,9 +101,15 @@ export default function Header() {
         </motion.div>
 
         <motion.figure
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={prefersReducedMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
           transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.85, delay: 0.2 }}
+          style={{
+            rotateY: prefersReducedMotion ? 0 : portraitRotateY,
+            rotateX: prefersReducedMotion ? 0 : portraitRotateX,
+            scale: prefersReducedMotion ? 1 : portraitScale,
+            transformPerspective: 1000,
+          }}
           className="relative order-3 mx-auto h-[min(60vh,34rem)] min-h-[22rem] w-full max-w-[22rem] overflow-hidden md:order-none md:h-[min(68vh,42rem)] md:min-h-[28rem] md:max-w-none"
         >
           <Image

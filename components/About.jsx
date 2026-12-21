@@ -29,6 +29,7 @@ import {
 } from "react-icons/si";
 import { LuBraces, LuBug, LuGauge, LuLink, LuScanLine, LuTestTube, LuTerminal } from "react-icons/lu";
 import { skills } from "@/data/siteData";
+import ScrollReveal from "@/components/ScrollReveal";
 
 const categories = ["Languages", "Frontend", "Backend", "Databases", "AI / ML", "Testing", "Tools"];
 
@@ -125,7 +126,7 @@ export default function About() {
     >
       <div className="skills-ambient pointer-events-none absolute inset-0" />
 
-      <div className="skills-shell relative z-10 mx-auto">
+      <ScrollReveal className="skills-shell relative z-10 mx-auto">
         <header className="skills-header">
           <div>
             <p className="skills-kicker">02 / Capabilities</p>
@@ -220,7 +221,7 @@ export default function About() {
             </div>
           </div>
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

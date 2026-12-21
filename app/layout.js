@@ -1,6 +1,8 @@
 import { Jersey_25, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import dynamic from "next/dynamic";
+import LoadingScreen from "@/components/LoadingScreen";
+
 const CustomCursor = dynamic(() => import("@/components/CustomCursor"));
 
 const jetbrainsMono = JetBrains_Mono({
@@ -51,6 +53,7 @@ export default function RootLayout({ children }) {
         <a href="#main-content" className="fixed left-4 top-4 z-[100] -translate-y-24 bg-[var(--cream)] px-4 py-3 text-sm font-bold text-[var(--black)] focus:translate-y-0">
           Skip to content
         </a>
+        <LoadingScreen />
         <CustomCursor />
         {children}
       </body>

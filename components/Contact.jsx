@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { siteData } from "@/data/siteData";
+import ScrollReveal from "@/components/ScrollReveal";
 
 export default function Contact() {
   const [result, setResult] = useState("");
@@ -37,10 +38,10 @@ export default function Contact() {
 
   return (
     <section id="contact" className="scroll-mt-24 border-t border-[var(--border)] bg-[var(--surface)] px-5 py-16 sm:px-8 sm:py-20 xl:px-0">
-      <div className="mx-auto max-w-[var(--container)]">
+      <ScrollReveal className="mx-auto max-w-[var(--container)]">
         <div className="mb-7 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--crimson-bright)]">06 / Contact</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--crimson-bright)]">05 / Contact</p>
             <h2 className="font-display mt-2 text-4xl font-black uppercase leading-[0.9] tracking-[-0.055em] sm:text-5xl lg:text-6xl">Let&apos;s connect</h2>
           </div>
           <p className="max-w-sm text-xs leading-5 text-[var(--cream-muted)] sm:text-right">
@@ -104,7 +105,7 @@ export default function Contact() {
             {result && <p role="status" aria-live="polite" className="text-xs text-[var(--cream-muted)] sm:col-span-2">{result}</p>}
           </form>
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }
