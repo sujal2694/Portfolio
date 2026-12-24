@@ -9,35 +9,31 @@ export default function LoadingScreen() {
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
-    let intervalId;
+    const previousScrollRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+
     let closeTimeoutId;
+    const startTime = window.performance.now();
+    const intervalId = window.setInterval(() => {
+      const nextProgress = Math.min(
+        100,
+        Math.floor(((window.performance.now() - startTime) / 900) * 100),
+      );
+      setProgress(nextProgress);
 
-    if (prefersReducedMotion) {
-      closeTimeoutId = window.setTimeout(() => {
-        setProgress(100);
-        setIsLoading(false);
-      }, 0);
-    } else {
-      const startTime = window.performance.now();
-      intervalId = window.setInterval(() => {
-        const nextProgress = Math.min(
-          100,
-          Math.floor(((window.performance.now() - startTime) / 900) * 100),
-        );
-        setProgress(nextProgress);
-
-        if (nextProgress === 100) {
-          window.clearInterval(intervalId);
-          closeTimeoutId = window.setTimeout(() => setIsLoading(false), 180);
-        }
-      }, 16);
-    }
+      if (nextProgress === 100) {
+        window.clearInterval(intervalId);
+        closeTimeoutId = window.setTimeout(() => setIsLoading(false), 180);
+      }
+    }, 16);
 
     return () => {
       window.clearInterval(intervalId);
       window.clearTimeout(closeTimeoutId);
+      window.history.scrollRestoration = previousScrollRestoration;
     };
-  }, [prefersReducedMotion]);
+  }, []);
 
   return (
     <AnimatePresence>
